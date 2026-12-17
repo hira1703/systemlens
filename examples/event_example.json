@@ -1,0 +1,7 @@
+{
+    "event_id" : "2c1f8a4e-6b3d-5910-a4c2-8f7e1d0b9354",
+    "source_id" : "003",
+    "event_time" : "2024-06-21T11:36:12Z",
+    "schema_version" : 1,
+    "payload" : {"value": 24.5, "unit": "Celsius"}
+}

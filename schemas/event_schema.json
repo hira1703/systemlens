@@ -1,0 +1,41 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": ["event_id","source_id","payload","event_time","schema_version"],
+    "additionalProperties": false,
+    "properties": {
+        "event_id": {
+            "type": "string",
+            "format": "uuid" 
+                                                        
+        },
+        "source_id": {
+            "type": "string",
+            "minLength": 1
+        },
+        "event_time": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+
+        },
+        "schema_version": {
+            "type": "integer",
+            "const": 1
+        },
+        "payload":{
+            "type": "object",
+            "required": ["value","unit"],
+            "additionalProperties": false,
+            "properties":{
+                "value":{
+                    "type": "number"
+                },
+                "unit":{
+                    "type": "string",
+                    "const": "Celsius"
+                }
+            }
+        }
+    }
+}
