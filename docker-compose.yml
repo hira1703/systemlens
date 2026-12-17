@@ -1,0 +1,25 @@
+services:                                 # Çalıştırılacak konteynerlerin listesi
+  postgres:                               # Bu servise verdiğimiz kısa ad
+    image: postgres:16-alpine             # Docker'ın internetten indirip kuracağı hazır paketin adı
+    container_name: systemlens-postgres   # Docker Desktop'ta görünecek net isim
+
+    environment:                          # Konteyner açılırken .env dosyasından okunacak ayarlar
+      POSTGRES_USER: ${POSTGRES_USER}     # Oluşturulacak veritabanı kullanıcısı
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD} # Kullanıcının şifresi
+      POSTGRES_DB: ${POSTGRES_DB}         # İlk açılışta oluşturulacak veritabanı adı
+
+    ports:                                # Köprü kuralı -> Bilgisayarındaki port : Konteyner içindeki port
+      - "${POSTGRES_PORT}:5432"           #Sağdaki 5432: PostgreSQL konteynerin içinde hep 5432 portunu dinler.
+
+    volumes:                              # Kalıcı veri -> Docker diski : PostgreSQL'in veri klasörü
+      - postgres_data:/var/lib/postgresql/data    #Sağdaki: PostgreSQL'in tabloları ve verileri kaydettiği sabit klasör.
+                           #Soldaki: Docker'ın bilgisayarında ayırdığı kalıcı alan. Konteyneri kapatıp silsen bile tabloların burada saklanır.
+
+    healthcheck:                          # Veritabanı gerçekten sorgu almaya hazır mı kontrolü
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"] # Nabız kontrol komutu
+      interval: 5s                        # Her 5 saniyede bir kontrol et
+      timeout: 5s                         # 5 saniyede yanıt gelmezse başarısız say
+      retries: 5                          # Üst üste 5 kez başarısız olursa unhealthy işaretle
+
+volumes:                                  # Kalıcı disk tanımları (en üstteki services ile aynı hizada, girintisiz)
+  postgres_data:                          # Yukarıda bağladığımız kalıcı alanı Docker'da oluştur
