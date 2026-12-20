@@ -1,6 +1,8 @@
-from pipeline_lab.generator import generate_events
-import pytest
 from datetime import datetime
+
+import pytest
+
+from pipeline_lab.generator import generate_events
 
 
 def test_generate_events_count():

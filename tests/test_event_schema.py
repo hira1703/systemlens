@@ -2,11 +2,10 @@ import json
 from pathlib import Path
 
 import pytest
-from jsonschema import Draft202012Validator, FormatChecker, ValidationError
+from jsonschema import ValidationError
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 EXAMPLE_PATH = BASE_DIR / "examples" / "event_example.json"
-SCHEMA_PATH = BASE_DIR / "schemas" / "event_schema.json"
 
 
 @pytest.fixture  # default scope type is function. this means that a new instance of the fixture is created for each test function that uses it.
@@ -15,21 +14,6 @@ def valid_event():
         event_data = json.load(file)
     return event_data
 
-
-@pytest.fixture(
-    scope="session"
-)  # this means that a single instance of the fixture is created for the entire test session and shared among all test functions that use it.
-def valid_schema():
-    with open(SCHEMA_PATH, "r", encoding="utf-8") as file:
-        schema = json.load(file)
-        
-    Draft202012Validator.check_schema(schema)
-    return schema
-
-
-@pytest.fixture(scope="session")
-def valid_validator(valid_schema):
-    return Draft202012Validator(schema=valid_schema, format_checker=FormatChecker())
 
 
 # Pytest automatically discovers and calls test functions.
