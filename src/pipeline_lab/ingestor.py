@@ -1,13 +1,21 @@
 import os
+from dataclasses import dataclass
 
 import psycopg
 from dotenv import load_dotenv
 from psycopg.types.json import Jsonb
 
+# ON CONFLICT .. DO NOTHING    -> sadece aynı event_id çakışmasını atlar
 INSERT_EVENT_SQL = """
 INSERT INTO events (event_id, source_id, event_time, schema_version, payload)
-VALUES (%s, %s, %s, %s, %s)
+VALUES (%s, %s, %s, %s, %s) ON CONFLICT (event_id) DO NOTHING           
 """
+
+
+@dataclass(frozen=True)  # frozen=True: Nesneyi değiştirilemez(immutable) yapar.
+class IngestResult:
+    inserted: int
+    skipped: int
 
 
 def get_connection() -> psycopg.Connection:
@@ -24,10 +32,10 @@ def get_connection() -> psycopg.Connection:
     )
 
 
-def insert_events(events: list[dict]) -> int:
+def insert_events(events: list[dict]) -> IngestResult:
     # Erken çıkış (guard clause): boş liste gelirse veritabanına gereksiz bağlantı açma
     if not events:
-        return 0
+        return IngestResult(inserted=0, skipped=0)
 
     # executemany her satır için SQL'deki %s sırasına uyan bir tuple listesi (list[tuple]) bekler
     rows = []
@@ -49,5 +57,7 @@ def insert_events(events: list[dict]) -> int:
         cur.executemany(
             INSERT_EVENT_SQL, rows
         )  # Tüm olayları tek transaction içinde topluca yazar
+        inserted = cur.rowcount  # veritabanına gerçekten giren satır sayısı
 
-    return len(rows)
+    skipped = len(rows) - inserted
+    return IngestResult(inserted=inserted, skipped=skipped)
