@@ -10,13 +10,17 @@ INSERT_EVENT_SQL = """
 INSERT INTO events (event_id, source_id, event_time, schema_version, payload)
 VALUES (%s, %s, %s, %s, %s) ON CONFLICT (event_id) DO NOTHING           
 """
-
+INSERT_DEAD_LETTER_SQL = """INSERT INTO dead_letter_events (raw_event, error_reason) VALUES (%s, %s)"""
 
 @dataclass(frozen=True)  # frozen=True: Nesneyi değiştirilemez(immutable) yapar.
 class IngestResult:
     inserted: int
     skipped: int
 
+@dataclass(frozen=True)
+class DeadLetterEvent:
+    raw_event: dict 
+    error_reason: str
 
 def get_connection() -> psycopg.Connection:
     load_dotenv()  # Proje kökündeki .env dosyasını okuyup ortam değişkenlerine yükler
@@ -61,3 +65,16 @@ def insert_events(events: list[dict]) -> IngestResult:
 
     skipped = len(rows) - inserted
     return IngestResult(inserted=inserted, skipped=skipped)
+
+def insert_dead_letter_events(records: list[DeadLetterEvent]) -> int:
+    if not records:
+        return 0
+    rows = []
+    for record in records:
+        rows.append((Jsonb(record.raw_event),record.error_reason))  #içteki tuple olarak eklememizi sağlayan parantezdir.
+
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.executemany(INSERT_DEAD_LETTER_SQL, rows)
+        inserted=cur.rowcount
+
+    return inserted
