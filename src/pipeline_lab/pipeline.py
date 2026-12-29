@@ -49,7 +49,7 @@ def process_events(
     )
 
 
-# gelen json nesneleri istediğimiz formattaysa işlenmeye gönderilecek
+# gelen json nesneleri istediğimiz formattaysa process_events e gönderilecek
 def process_jsonl(
     file_path: Path, validator: Draft202012Validator | None = None
 ) -> PipelineResult:
@@ -71,7 +71,7 @@ def process_jsonl(
                 parse_dead_letters.append(
                     DeadLetterEvent(
                         raw_event={"raw_line": line, "line_number": line_number},
-                        error_reason=f"line {line_number}: invalid JSON - {err.msg}",
+                        error_reason=f"line {line_number}: invalid JSON - {err.msg}",   #hatalı olan satır ve error mesajı
                     )
                 )
                 continue
